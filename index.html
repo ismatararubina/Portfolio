@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anika Rahman — Graphic Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F7F7F4;
+    --ink: #141414;
+    --accent: #E8391C;
+    --muted: #8A8A82;
+    --line: #DBDBD4;
+    --paper: #FFFFFF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:var(--paper);}
+
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- grid overlay (signature element) ---------- */
+  .grid-overlay{
+    position:fixed; inset:0; pointer-events:none; z-index:999;
+    display:none;
+  }
+  .grid-overlay.active{display:block;}
+  .grid-overlay .col{
+    position:absolute; top:0; bottom:0;
+    border-left:1px solid rgba(232,57,28,0.35);
+    border-right:1px solid rgba(232,57,28,0.35);
+    background:rgba(232,57,28,0.04);
+  }
+  .grid-toggle{
+    position:fixed; bottom:24px; right:24px; z-index:1000;
+    background:var(--ink); color:var(--bg);
+    font-family:'IBM Plex Mono',monospace; font-size:11px;
+    letter-spacing:.08em; text-transform:uppercase;
+    padding:12px 16px; border-radius:100px;
+    cursor:pointer; display:flex; align-items:center; gap:8px;
+    border:none; box-shadow:0 4px 16px rgba(0,0,0,0.15);
+    transition:transform .2s ease, background .2s ease;
+  }
+  .grid-toggle:hover{transform:translateY(-2px); background:var(--accent);}
+  .grid-toggle .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  .grid-toggle:hover .dot{background:var(--bg);}
+
+  /* ---------- layout shell ---------- */
+  .wrap{
+    max-width:1400px; margin:0 auto; padding:0 40px;
+  }
+  @media(max-width:640px){ .wrap{padding:0 20px;} }
+
+  /* ---------- nav ---------- */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(247,247,244,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:72px;
+  }
+  .logo{
+    font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px;
+    letter-spacing:-0.01em;
+  }
+  .navlinks{display:flex; gap:36px; align-items:center;}
+  .navlinks a{
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:.06em; text-transform:uppercase; color:var(--muted);
+    position:relative; padding-bottom:2px;
+    transition:color .2s ease;
+  }
+  .navlinks a:hover{color:var(--ink);}
+  .navlinks a::after{
+    content:''; position:absolute; left:0; bottom:-3px; width:0; height:1px;
+    background:var(--accent); transition:width .25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  @media(max-width:640px){ .navlinks{gap:18px;} .navlinks span{display:none;} }
+
+  /* ---------- hero ---------- */
+  .hero{
+    padding:120px 0 80px;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace; font-size:12px;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--accent);
+    margin-bottom:28px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:24px; height:1px; background:var(--accent);}
+  .hero h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:clamp(48px, 9vw, 128px);
+    line-height:0.94;
+    letter-spacing:-0.02em;
+    max-width:20ch;
+  }
+  .hero h1 .accent{color:var(--accent); font-style:normal;}
+  .hero-meta{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+    margin-top:64px; padding-top:32px; border-top:1px solid var(--line);
+  }
+  .hero-meta div{border-left:1px solid var(--line); padding-left:16px;}
+  .hero-meta .k{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; display:block;
+  }
+  .hero-meta .v{font-size:15px; font-weight:500;}
+  @media(max-width:800px){ .hero-meta{grid-template-columns:repeat(2,1fr); row-gap:32px;} }
+
+  /* ---------- section heading pattern ---------- */
+  .section{padding:96px 0; border-bottom:1px solid var(--line);}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    margin-bottom:56px; gap:24px; flex-wrap:wrap;
+  }
+  .section-head .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em;
+  }
+  .section-head h2{
+    font-family:'Space Grotesk',sans-serif; font-weight:600;
+    font-size:clamp(28px,4vw,44px); letter-spacing:-0.01em;
+  }
+
+  /* ---------- work grid ---------- */
+  .work-grid{
+    display:grid; grid-template-columns:repeat(12,1fr); gap:24px;
+  }
+  .project{
+    grid-column:span 6;
+    position:relative;
+    border:1px solid var(--line);
+    background:var(--paper);
+    overflow:hidden;
+    cursor:pointer;
+    transition:border-color .25s ease;
+  }
+  .project:hover{border-color:var(--ink);}
+  .project:nth-child(3n+2){grid-column:span 6;}
+  .project.wide{grid-column:span 12;}
+  @media(max-width:800px){ .project, .project.wide{grid-column:span 12;} }
+
+  .project-visual{
+    aspect-ratio:4/3; width:100%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden;
+  }
+  .project.wide .project-visual{aspect-ratio:21/9;}
+  .project-visual::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.25) 100%);
+  }
+  .project-visual span{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:28px;
+    color:rgba(255,255,255,0.92); z-index:2; letter-spacing:-0.01em;
+  }
+  .p1 .project-visual{background:linear-gradient(135deg,#E8391C,#8A1E0F);}
+  .p2 .project-visual{background:linear-gradient(135deg,#1C2E4A,#0A121F);}
+  .p3 .project-visual{background:linear-gradient(135deg,#C9C4B6,#8A8A82);}
+  .p4 .project-visual{background:linear-gradient(135deg,#2E5339,#12241A);}
+  .p5 .project-visual{background:linear-gradient(135deg,#141414,#3A3A3A);}
+  .p6 .project-visual{background:linear-gradient(135deg,#D8AE3F,#8A6B1F);}
+
+  .project-info{
+    padding:20px 22px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .project-info h3{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:17px;
+    letter-spacing:-0.01em;
+  }
+  .project-info .meta{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.05em; margin-top:4px;
+  }
+  .project-info .idx{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent);
+  }
+
+  /* ---------- about ---------- */
+  .about-layout{
+    display:grid; grid-template-columns:1.2fr 1fr; gap:64px;
+  }
+  @media(max-width:800px){ .about-layout{grid-template-columns:1fr;} }
+  .about-text p{
+    font-size:19px; line-height:1.6; color:#3A3A38; max-width:52ch;
+  }
+  .about-text p + p{margin-top:20px;}
+  .about-side .k{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; display:block;
+  }
+  .skills-list{list-style:none; margin-bottom:32px;}
+  .skills-list li{
+    display:flex; justify-content:space-between;
+    padding:10px 0; border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .skills-list li span:last-child{color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:12px;}
+
+  /* ---------- contact ---------- */
+  .contact{padding:120px 0; text-align:left;}
+  .contact .tag{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom:24px; display:block;
+  }
+  .contact h2{
+    font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(36px,7vw,88px); letter-spacing:-0.02em; line-height:1.02;
+    max-width:14ch;
+  }
+  .contact-link{
+    display:inline-block; margin-top:40px;
+    font-family:'Space Grotesk',sans-serif; font-size:clamp(22px,3vw,32px);
+    font-weight:600; border-bottom:2px solid var(--accent); padding-bottom:6px;
+    transition:opacity .2s ease;
+  }
+  .contact-link:hover{opacity:.65;}
+  .contact-row{
+    display:flex; gap:40px; margin-top:64px; flex-wrap:wrap;
+    padding-top:32px; border-top:1px solid var(--line);
+  }
+  .contact-row a{
+    font-family:'IBM Plex Mono',monospace; font-size:13px;
+    text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    transition:color .2s ease;
+  }
+  .contact-row a:hover{color:var(--ink);}
+
+  footer{
+    padding:28px 0; display:flex; justify-content:space-between;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.05em;
+  }
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; scroll-behavior:auto !important;}
+    .reveal{opacity:1; transform:none;}
+  }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--accent); outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-overlay" id="gridOverlay"></div>
+<button class="grid-toggle" id="gridToggle" aria-pressed="false">
+  <span class="dot"></span> Grid <span class="mono" id="gridState">Off</span>
+</button>
+
+<nav>
+  <div class="wrap">
+    <div class="logo">A.R.</div>
+    <div class="navlinks">
+      <a href="#work"><span class="mono">01</span> Work</a>
+      <a href="#about"><span class="mono">02</span> About</a>
+      <a href="#contact"><span class="mono">03</span> Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Portfolio — Edition 2026</div>
+    <h1>Anika Rahman<br>designs <span class="accent">visual systems</span>,<br>not just pictures.</h1>
+    <div class="hero-meta">
+      <div>
+        <span class="k">Role</span>
+        <span class="v">Graphic Designer</span>
+      </div>
+      <div>
+        <span class="k">Experience</span>
+        <span class="v">3 Years</span>
+      </div>
+      <div>
+        <span class="k">Focus</span>
+        <span class="v">Brand &amp; Print</span>
+      </div>
+      <div>
+        <span class="k">Based in</span>
+        <span class="v">[Your City]</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">Selected Work</span>
+        <h2>Six projects, chosen<br>because they mattered.</h2>
+      </div>
+      <p class="mono" style="max-width:280px; font-size:12px; color:var(--muted); line-height:1.6;">
+        Replace each block below with a real project image. Click the grid button (bottom right) to see the underlying column system.
+      </p>
+    </div>
+
+    <div class="work-grid">
+      <div class="project p1 reveal">
+        <div class="project-visual"><span>Brand Identity</span></div>
+        <div class="project-info">
+          <div>
+            <h3>Northline Coffee Roasters</h3>
+            <div class="meta">Logo · Packaging · Signage</div>
+          </div>
+          <div class="idx">01</div>
+        </div>
+      </div>
+
+      <div class="project p2 reveal">
+        <div class="project-visual"><span>Editorial</span></div>
+        <div class="project-info">
+          <div>
+            <h3>Field Notes Magazine</h3>
+            <div class="meta">Layout · Typography</div>
+          </div>
+          <div class="idx">02</div>
+        </div>
+      </div>
+
+      <div class="project wide p3 reveal">
+        <div class="project-visual"><span>Packaging System</span></div>
+        <div class="project-info">
+          <div>
+            <h3>Marbel Skincare — Product Line Refresh</h3>
+            <div class="meta">Packaging · Print Production · Art Direction</div>
+          </div>
+          <div class="idx">03</div>
+        </div>
+      </div>
+
+      <div class="project p4 reveal">
+        <div class="project-visual"><span>Digital</span></div>
+        <div class="project-info">
+          <div>
+            <h3>Verdant App</h3>
+            <div class="meta">UI · Iconography</div>
+          </div>
+          <div class="idx">04</div>
+        </div>
+      </div>
+
+      <div class="project p5 reveal">
+        <div class="project-visual"><span>Poster Series</span></div>
+        <div class="project-info">
+          <div>
+            <h3>City Jazz Festival</h3>
+            <div class="meta">Poster · Motion Teaser</div>
+          </div>
+          <div class="idx">05</div>
+        </div>
+      </div>
+
+      <div class="project p6 reveal">
+        <div class="project-visual"><span>Brand Identity</span></div>
+        <div class="project-info">
+          <div>
+            <h3>Halo Studio</h3>
+            <div class="meta">Logo · Guidelines</div>
+          </div>
+          <div class="idx">06</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="tag">About</span>
+        <h2>Three years in, still<br>obsessed with the grid.</h2>
+      </div>
+    </div>
+
+    <div class="about-layout">
+      <div class="about-text reveal">
+        <p>I'm Anika, a graphic designer with three years of experience building visual identities for coffee brands, skincare labels, and small studios that needed to look like they belonged in the room. I care about systems — the kind that hold up whether they're printed on a tote bag or a billboard.</p>
+        <p>My process starts with constraints: a grid, a type scale, a palette of no more than five colors. Everything after that is discipline, not decoration. I'd rather solve a brief with one confident idea than three timid ones.</p>
+      </div>
+      <div class="about-side reveal">
+        <span class="k">Tools</span>
+        <ul class="skills-list">
+          <li><span>Adobe Illustrator</span><span>Daily</span></li>
+          <li><span>Adobe Photoshop</span><span>Daily</span></li>
+          <li><span>Figma</span><span>Weekly</span></li>
+          <li><span>InDesign</span><span>Weekly</span></li>
+          <li><span>After Effects</span><span>Occasional</span></li>
+        </ul>
+        <span class="k">Available For</span>
+        <ul class="skills-list">
+          <li><span>Brand identity</span><span>Open</span></li>
+          <li><span>Packaging design</span><span>Open</span></li>
+          <li><span>Freelance / contract</span><span>Open</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <span class="tag">Get in touch</span>
+    <h2>Have a project<br>worth designing well?</h2>
+    <a href="mailto:hello@anikarahman.com" class="contact-link">hello@anikarahman.com</a>
+
+    <div class="contact-row">
+      <a href="#">Instagram</a>
+      <a href="#">Behance</a>
+      <a href="#">LinkedIn</a>
+      <a href="#">Download CV</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%;">
+    <span>© 2026 Anika Rahman</span>
+    <span>Designed &amp; built with care</span>
+  </div>
+</footer>
+
+<script>
+  // grid overlay toggle — signature element showing the underlying column system
+  const overlay = document.getElementById('gridOverlay');
+  const toggleBtn = document.getElementById('gridToggle');
+  const stateLabel = document.getElementById('gridState');
+  const COLS = 12;
+
+  function buildGrid(){
+    overlay.innerHTML = '';
+    const maxWidth = 1400, pad = window.innerWidth < 640 ? 20 : 40;
+    const contentWidth = Math.min(window.innerWidth, maxWidth) - pad*2;
+    const offsetLeft = (window.innerWidth - Math.min(window.innerWidth, maxWidth))/2 + pad;
+    const gap = 24;
+    const colWidth = (contentWidth - gap*(COLS-1)) / COLS;
+    for(let i=0;i<COLS;i++){
+      const col = document.createElement('div');
+      col.className = 'col';
+      col.style.left = (offsetLeft + i*(colWidth+gap)) + 'px';
+      col.style.width = colWidth + 'px';
+      overlay.appendChild(col);
+    }
+  }
+
+  let active = false;
+  toggleBtn.addEventListener('click', () => {
+    active = !active;
+    overlay.classList.toggle('active', active);
+    toggleBtn.setAttribute('aria-pressed', active);
+    stateLabel.textContent = active ? 'On' : 'Off';
+    if(active) buildGrid();
+  });
+  window.addEventListener('resize', () => { if(active) buildGrid(); });
+  window.addEventListener('keydown', (e) => {
+    if(e.key.toLowerCase() === 'g' && !e.metaKey && !e.ctrlKey) toggleBtn.click();
+  });
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+
+</body>
+</html>
